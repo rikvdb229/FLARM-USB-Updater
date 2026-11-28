@@ -285,6 +285,10 @@ Netlist + BOM review, re-verified 2026-05-15 against the REV B EasyEDA project e
 - [flarm_query.py](flarm_query.py) — query a connected FLARM (version / device info); [flarm_monitor.py](flarm_monitor.py) — log the serial NMEA stream
 - [LICENSE](LICENSE) — CERN-OHL-S v2 licence text
 
+## Related project
+
+**[OpenSoaringBridge](https://github.com/rikvdb229/OpenSoaringBridge)**: a box that stays in the glider and connects the FLARM to phones (WiFi, Bluetooth) and soaring instruments (RS-232), with flight download and task declaration from a web portal. Open hardware from the same author, on the same RJ45 FLARM pinout.
+
 ## Support the project
 
 This is fully open hardware — anyone can build the board from the Gerbers in [EDA/](EDA/) and the BOM. If the design or documentation saved you time, or you'd like to back continued development:
