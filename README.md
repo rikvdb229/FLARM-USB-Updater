@@ -222,13 +222,6 @@ USB 2.0 limit: 500mA → 56% used. A **regular FLARM runs on any standard USB po
 
 A **PowerFLARM** draws more (~165mA @ 12V → ~510mA on USB) — fine on USB 3.0 / USB-C ports, which supply well above 500mA. On an older 500mA USB 2.0 port that's right at the limit, so if it doesn't power up, use a USB-C charger (1.5A+).
 
-## Cost Estimate (JLCPCB SMT assembly)
-
-| Qty | PCB | SMT | Extended fees | Components | Shipping | Total   | Per board |
-| --- | --- | --- | ------------- | ---------- | -------- | ------- | --------- |
-| 5   | $2  | $8  | $21           | ~$37.50    | ~$15     | ~$83.50 | ~$16.70   |
-| 10  | $4  | $8  | $21           | ~$75       | ~$15     | ~$123   | ~$12.30   |
-
 ## Changes from REV A
 
 REV A was ordered, received, and bench-tested. RS232, USB, 3.3V rail, and LEDs all worked. The 12V rail produced 0V on every board due to incorrect boost topology. Rework instructions are preserved in [Archive/REV_A/REV_A_Rework_Guide.md](Archive/REV_A/REV_A_Rework_Guide.md).
