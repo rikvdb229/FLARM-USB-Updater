@@ -48,3 +48,8 @@ Datasheets/
 
 # Local-only lid emboss artwork (kept out of the repo by request)
 Enclosure/lid_artwork*.svg
+
+# Enclosure build environment and scratch output
+Enclosure/.venv/
+Enclosure/REV_C/board_cache/
+Enclosure/REV_C/board_REV_C.step
