@@ -39,6 +39,7 @@ Unchanged: J1 USB-C, D2 USBLC6, U1 FT232RL and its decoupling, U3 MT3608 with R1
 - Pin-level netlist diff REV B → REV C: only the changes in the table above.
 - BOM: 26 lines, 39 parts, all with LCSC numbers. Extended parts: U1, U3, U5, L1, D2, J1, RJ1.
 - After the LED colour change (LED1 has a new footprint, LED0805-RD): DRC 0 errors, all nets routed, Gerbers 0 opens / 0 shorts, new Gerbers exported.
+- JLCDFM (JLCPCB's online DFM tool) on the Gerbers, with REV B as a baseline: four vias on or next to pads (D2 pin 2, C17, C10, U1 pin 4) were flagged and moved at least 0.2 mm clear. Remaining notes are the kinds REV B also has (mask between fine-pitch pins, silkscreen over pads, connector slots) plus warnings for the 0.3 / 0.6 mm vias. The assembly (SMT) part of the tool could not be run: its BOM dialog did not open.
 - After the R10 value change: schematic check and PCB DRC 0 errors, netlist identical to before.
 - Enclosure: no overlap between base, lid and any board part (`Enclosure/REV_C/enclosure.py`).
 
@@ -52,10 +53,9 @@ R10 is 6.8 kΩ (C17772, Basic, 0805). The SY6280 datasheet specifies this point:
 
 ## Open points
 
-1. JLCPCB's own DFM check and parts-placement review at order time.
+1. JLCPCB's parts-placement and polarity review at order time. Look at LED1 (red, new part) in the placement preview.
 2. Test print of the enclosure: snap force, USB-C plug seating, LED visibility.
 3. Build, bring-up and a real FLARM update before REV C replaces REV B.
-4. README and design document still describe REV B.
 
 ## Files
 

@@ -1,282 +1,275 @@
-# FLARM USB Updater — REV B
+# FLARM USB Updater — REV C
 
-USB-to-RS232 adapter with 12V boost converter for updating FLARM firmware without external power.
+USB-to-RS232 adapter with a 12 V boost converter, for updating FLARM firmware without external power.
+
+Plug it into a PC USB port, connect an RJ45 cable to the FLARM, and run the firmware update tool. No 12 V bench supply is needed. FLARM displays can be updated through the same connector.
+
+> **Status: REV C is designed but not yet built.** The schematic and layout are finished and pass all design checks, but no REV C board has been made or tested. **REV B is the built and validated board**: it is on the [`master` branch](../../tree/master), and it is the board in the photos and the one offered ready-made. Build REV C only if you accept that you are the first to test it.
 
 ![FLARM USB Updater REV B — assembled board](Images/board-top.jpg)
 
-Plug into a PC USB port → connect RJ45 cable to FLARM → run firmware update tool. No 12V bench supply required. Also supports FLARM display firmware updates via the same connector.
+*The photos on this page show REV B. REV C does the same job on a smaller board (45 × 22 mm instead of 53 × 30 mm).*
 
-![In use — USB-C from the PC, RJ45 to the FLARM, green PWR LED lit](Images/board-in-use.jpg)
-
-> **Tip — connection order:** connect the RJ45 to the FLARM *before* plugging the adapter into the PC. If you hot-plug the FLARM while it's already on USB, the COM port may briefly disconnect and reappear — that's harmless inrush (charging the FLARM's input capacitors through the boost momentarily dips the USB 5 V rail and re-enumerates the FT232), not a fault.
-
-> **Status:** REV B **built and validated** — bench-tested and confirmed updating real FLARM hardware over USB (boost, 12 V rail, and full serial path all verified). Fixes the REV A boost topology bug (12 V rail was dead on all REV A boards). See [Archive/REV_A/](Archive/REV_A/) for the REV A schematic, rework guide, and bring-up log.
+![In use — USB-C from the PC, RJ45 to the FLARM](Images/board-in-use.jpg)
 
 > **Disclaimer:** This is an unofficial, community-built project. It is **not affiliated with, authorized, sponsored, or endorsed by FLARM Technology Ltd.** "FLARM" and "PowerFLARM" are trademarks of FLARM Technology Ltd.; they are used here only to describe device compatibility. Firmware updates are performed using FLARM's own official update tool — this project supplies power and a serial connection only. Use at your own risk; you are responsible for any device you connect it to.
 
-> 🛒 **Want one ready-made?** Pre-built, tested boards for fellow pilots — **~€40, shipping excluded** (cost-share to fund the next batch). Start a [Discussion](../../discussions) or email [flarm@rvdb.dev](mailto:flarm@rvdb.dev).
+> 🛒 **Want one ready-made?** Pre-built, tested **REV B** boards for fellow pilots — **~€40, shipping excluded** (cost-share to fund the next batch). Start a [Discussion](../../discussions) or email [flarm@rvdb.dev](mailto:flarm@rvdb.dev).
+
+## What REV C changes
+
+REV C has the same function and the same RJ45 pinout as REV B. The differences:
+
+| Area | REV B | REV C |
+| --- | --- | --- |
+| Board | 53.4 × 30.5 mm, 4 mounting holes | 45 × 22 mm, no holes; the case holds the board |
+| 12 V supply | Boost fed straight from USB | A current-limited switch (1 A) ahead of the boost: a short on the 12 V pins can no longer overload the PC's USB port |
+| RS-232 chip | MAX3232, SOIC-16 | SP3232EEY, TSSOP-16: cheaper, ESD-rated on the cable side |
+| 3.3 V regulator | AMS1117, 2 × 22 µF | XC6206, 2 × 1 µF: smaller, 200 mA |
+| RJ45 pin 3 feed | 10 Ω in series | 1 Ω in series: a 100 mA display gets about 3.2 V instead of 2.3 V |
+| 12 V output capacitors | 1 × 22 µF 25 V | 2 × 10 µF 50 V, next to the diode |
+| UART tap | 3-pin header J3 | TX and RX solder pads, with 1 kΩ in the RX line so an external 3.3 V device can drive it |
+| Test pads | None | 5V, 12V, 3V3, GND |
+| LEDs | Green, yellow, yellow | Red (power), yellow (RX), green (TX) |
+| Back silkscreen | Legend numbered by pad | Legend numbered by RJ45 pin |
+
+The full list, with the reason for each change, is in [Docs/REV_C_plan.md](Docs/REV_C_plan.md).
 
 ## Features
 
-- Powered entirely from USB (5V)
-- 5V → ~12V boost converter (MT3608) supplies FLARM via RJ45 pins 1 & 2
-- FT232RL USB-to-UART bridge — uses Microsoft built-in usbser.sys, no driver install on Win10/11
-- MAX3232 RS232 level shifter, powered from the 3.3V rail (±5V signaling, RS232-compliant with all FLARM RS232 ports)
-- B5819W Schottky boost freewheel diode — also provides backfeed protection into live 12V aircraft bus
-- USB ESD protection (USBLC6-2SC6) on D+/D−
-- USB-C connector with proper CC pull-downs
-- Power, TX and RX LED indicators
-- Dedicated AMS1117-3.3 LDO — 3.3V supply for FLARM accessories (RJ45 pin 3), up to 800mA
-- R6 (10Ω) isolates AMS1117 output from FLARM's internal 3.3V on pin 3
+- Powered entirely from USB (5 V)
+- 5 V → 12.4 V boost converter (MT3608) supplies the FLARM through RJ45 pins 1 and 2
+- Current-limited input switch (SY6280AAC, 1 A typical) ahead of the boost converter
+- FT232RL USB-to-UART bridge. Windows 10 and 11 install the FTDI driver automatically through Windows Update
+- SP3232EEY RS-232 level shifter on the 3.3 V rail
+- B5819W Schottky boost diode, which also blocks current from a live 12 V aircraft bus flowing back into the board
+- USB ESD protection (USBLC6-2SC6) on D+ and D−
+- USB-C connector with CC pull-downs
+- Power, RX and TX LEDs in three colours
+- XC6206 3.3 V regulator for FLARM accessories on RJ45 pin 3, up to 200 mA
+- TX and RX solder pads at 3.3 V logic level, and test pads for 5 V, 12 V, 3.3 V and GND
 
 ## Hardware
 
-Designed in **EasyEDA Pro** for direct JLCPCB SMT assembly ordering.
+Designed in **EasyEDA Pro** for JLCPCB SMT assembly.
 
-**PCB REV B:** 53.4 × 30.5 mm (2102 × 1200 mil), 2-layer FR4, 1oz copper. Single-sided top routing with a solid bottom GND plane, 54 stitching vias.
+**PCB REV C:** 45 × 22 mm, 2-layer FR4, 1 oz copper. All routing is on the top layer; the bottom is a ground plane with three short links. 51 vias. No mounting holes.
 
-> **Note on C-numbers:** IC and connector C-numbers are confirmed. Passive C-numbers
-> (resistors/caps) are from the JLCPCB Basic parts library and should be verified in
-> EasyEDA before ordering — search the value + package if a number doesn't match.
+### Component list (REV C)
 
-### Component List (REV B)
+| Ref | Description | JLCPCB # | Class |
+| --- | --- | --- | --- |
+| U1 | FT232RL USB-UART, SSOP-28 | C8690 | Extended |
+| U2 | SP3232EEY-L/TR RS-232 transceiver, TSSOP-16 | C13482 | Basic |
+| U3 | MT3608 boost converter, SOT-23-6 | C84817 | Extended |
+| U4 | XC6206P332MR 3.3 V regulator, SOT-23 | C5446 | Basic |
+| U5 | SY6280AAC current-limited switch, SOT-23-5 | C55136 | Extended |
+| L1 | 22 µH shielded inductor, 1 A (SMNR4020) | C135264 | Extended |
+| D1 | B5819W SL Schottky 40 V / 1 A, SOD-123 | C8598 | Basic |
+| D2 | USBLC6-2SC6 USB ESD clamp, SOT-23-6 | C7519 | Extended |
+| J1 | USB-C receptacle TYPE-C-31-M-12 | C165948 | Extended |
+| RJ1 | RJ45 SMD 8P8C (RJ-064-1) | C7205199 | Extended |
+| LED1 | Red LED 0805, power (NCD0805R1) | C84256 | Basic |
+| LED2 | Green LED 0805, TX (KT-0805G) | C2297 | Basic |
+| LED3 | Yellow LED 0805, RX (KT-0805Y) | C2296 | Basic |
+| R1 | 100 kΩ 0402, boost feedback top | C25741 | Basic |
+| R2 | 5.1 kΩ 0402, boost feedback bottom | C25905 | Basic |
+| R4, R5 | 5.1 kΩ 0402, USB-C CC1 / CC2 | C25905 | Basic |
+| R6 | 1 Ω 0805, RJ45 pin 3 series resistor | C25271 | Basic |
+| R7, R8, R9 | 680 Ω 0402, LED resistors | C25130 | Basic |
+| R10 | 6.8 kΩ 0805, sets the current limit | C17772 | Basic |
+| R11 | 1 kΩ 0402, in the UART RX line | C11702 | Basic |
+| C1 | 22 µF 0805, boost input | C45783 | Basic |
+| C3, C18 | 10 µF 50 V 1206, boost output | C13585 | Basic |
+| C5 | 100 nF 0402, SP3232 supply bypass | C307331 | Basic |
+| C6 | 100 nF 0402, SP3232 charge pump | C307331 | Basic |
+| C7, C8, C9 | 220 nF 0402, SP3232 charge pump and V+ / V− | C16772 | Basic |
+| C10 | 4.7 µF 0805, FT232RL supply | C1779 | Basic |
+| C11, C13 | 100 nF 0402, FT232RL supply | C307331 | Basic |
+| C12 | 100 nF 0402, FT232RL 3.3 V output | C307331 | Basic |
+| C14 | 100 nF 0402, USBLC6 | C307331 | Basic |
+| C15, C16 | 1 µF 0603, XC6206 input and output | C15849 | Basic |
+| C17 | 10 µF 0805, SY6280 input | C15850 | Basic |
 
-| Ref  | Description                                | JLCPCB # | Class    |
-| ---- | ------------------------------------------ | -------- | -------- |
-| U1   | FT232RL USB-UART SSOP-28                   | C8690    | Extended |
-| U2   | MAX3232CSE+T RS232 transceiver SOIC-16     | C7258    | Extended |
-| U3   | MT3608 boost converter SOT-23-6            | C84817   | Extended |
-| U4   | AMS1117-3.3 LDO regulator SOT-223          | C6186    | Basic    |
-| L1   | 22µH shielded inductor 1A (SMNR4020)       | C135264  | Extended |
-| D1   | B5819W SL Schottky 40V/1A SOD-123          | C8598    | Basic    |
-| D2   | USBLC6-2SC6 USB ESD clamp SOT-23-6         | C7519    | Extended |
-| J1   | USB-C receptacle TYPE-C-31-M-12            | C165948  | Extended |
-| RJ1  | RJ45 SMD 8P8C (RJ-064-1)                   | C7205199 | Extended |
-| J3   | 1×3 PTH header 2.54mm (unpopulated)        | —        | —        |
-| LED1 | Green LED 0805 — power (KT-0805G)          | C2297    | Basic    |
-| LED2 | Yellow LED 0805 — TX (KT-0805Y)            | C2296    | Basic    |
-| LED3 | Yellow LED 0805 — RX (KT-0805Y)            | C2296    | Basic    |
-| R1   | 100kΩ 0402 — MT3608 FB top                 | C25741   | Basic    |
-| R2   | 5.1kΩ 0402 — MT3608 FB bottom              | C25905   | Basic    |
-| R4   | 5.1kΩ 0402 — USB-C CC1                     | C25905   | Basic    |
-| R5   | 5.1kΩ 0402 — USB-C CC2                     | C25905   | Basic    |
-| R6   | 10Ω 0402 — RJ45 pin 3 isolation            | C25077   | Basic    |
-| R7   | 680Ω 0402 — power LED                      | C25130   | Basic    |
-| R8   | 680Ω 0402 — TX LED                         | C25130   | Basic    |
-| R9   | 680Ω 0402 — RX LED                         | C25130   | Basic    |
-| C1   | 22µF / 25V 0805 — MT3608 Vin               | C45783   | Basic    |
-| C3   | 22µF / 25V 0805 — MT3608 Vout              | C45783   | Basic    |
-| C5   | 100nF 0402 — MAX3232 VCC bypass (3.3V rail)| C307331  | Basic    |
-| C6   | 100nF 0402 — MAX3232 C1+/C1− (charge pump) | C307331  | Basic    |
-| C7   | 100nF 0402 — MAX3232 C2+/C2− (charge pump) | C307331  | Basic    |
-| C8   | 100nF 0402 — MAX3232 V+ storage            | C307331  | Basic    |
-| C9   | 100nF 0402 — MAX3232 V− storage            | C307331  | Basic    |
-| C10  | 4.7µF / 25V 0805 — FT232RL VCC bulk        | C1779    | Basic    |
-| C11  | 100nF 0402 — FT232RL VCC                   | C307331  | Basic    |
-| C12  | 100nF 0402 — FT232RL VCCIO                 | C307331  | Basic    |
-| C13  | 100nF 0402 — FT232RL VCC                   | C307331  | Basic    |
-| C14  | 100nF 0402 — USBLC6 VCC                    | C307331  | Basic    |
-| C15  | 22µF / 25V 0805 — AMS1117 Vin              | C45783   | Basic    |
-| C16  | 22µF / 25V 0805 — AMS1117 Vout             | C45783   | Basic    |
+**39 components, all SMT, 26 BOM lines. 7 Extended parts ($21 JLCPCB setup fees).** The authoritative list is the [BOM file](EDA/REV_C/BOM_REV_C_2026-11-29.csv).
 
-**35 components (34 SMT + 1 PTH unpopulated) — 7 Extended parts ($21 JLCPCB setup fees)**
+### Net names
 
-### Net Names
+| Net | Description | Track width |
+| --- | --- | --- |
+| VUSB | USB 5 V | ≥ 20 mil |
+| GND | Ground (pour on both layers) | pour |
+| VBST_IN | 5 V after the current-limited switch U5, feeds the boost | 12–24 mil |
+| SW | Boost switching node (L1, U3, D1 anode) | 20 mil |
+| V12_OUT | 12.4 V after D1, to RJ45 pins 1 and 2 | ≥ 15 mil |
+| FB | Boost feedback | default |
+| V3V3 | XC6206 output; also supplies the SP3232 | default |
+| V3V3_OUT | After R6, to RJ45 pin 3 | default |
+| FT_3V3 | FT232RL 3.3 V output and I/O supply | default |
+| UART_TX | FT232RL TXD → SP3232 T1IN, and the TX pad | default |
+| UART_RX | SP3232 R1OUT → R11 → FT232RL RXD, and the RX pad | default |
+| RS232_TX | SP3232 T1OUT → RJ45 pin 6 | default |
+| RS232_RX | RJ45 pin 5 → SP3232 R1IN | default |
+| UD+, UD− | USB data, FT232RL side | 8 mil |
+| UD_IN+, UD_IN− | USB data, connector side | 8 mil |
+| CC1, CC2 | USB-C configuration channel | default |
+| TXLED, RXLED | FT232RL CBUS0 / CBUS1 (active low) to the LEDs | default |
+| CP1P, CP1N, CP2P, CP2N | SP3232 charge pump | default |
+| VS_POS, VS_NEG | SP3232 V+ / V− | default |
+| LED1_K, LED2_K, LED3_K | LED cathodes | default |
 
-| Net                    | Description                                   | Trace class        |
-| ---------------------- | --------------------------------------------- | ------------------ |
-| VUSB                   | USB 5V power rail                             | Power (≥20mil)     |
-| GND                    | Ground (pour both layers)                     | pour               |
-| SW                     | MT3608 switching node (L1 → U3 SW → D1 anode) | default            |
-| V12_OUT                | After Schottky D1 (~12.0V) to RJ45 pins 1,2   | Power_12V (≥15mil) |
-| V3V3                   | AMS1117-3.3 output                            | default            |
-| V3V3_OUT               | After R6 to RJ45 pin 3                        | default            |
-| FT_3V3                 | FT232RL 3V3OUT (pin 17, decoupling only)      | default            |
-| UART_TX                | FT232RL TXD → MAX3232 T1IN → J3               | default            |
-| UART_RX                | MAX3232 R1OUT → FT232RL RXD, also J3          | default            |
-| RS232_TX               | MAX3232 T1OUT → RJ45 pin 6                    | default            |
-| RS232_RX               | RJ45 pin 5 → MAX3232 R1IN                     | default            |
-| UD+, UD−               | USB data, FT232 side (diff pair DP1)          | 6/6 mil            |
-| UD_IN+, UD_IN−         | USB data, USB-C side (diff pair DP2)          | 6/6 mil            |
-| CC1, CC2               | USB-C configuration channel                   | default            |
-| TXLED, RXLED           | FT232RL CBUS0/CBUS1 (active-low) to LEDs      | default            |
-| FB                     | MT3608 feedback node                          | default            |
-| CP1P, CP1N, CP2P, CP2N | MAX3232 charge pump                           | default            |
-| VS_POS, VS_NEG         | MAX3232 V+/V− supply                          | default            |
-| LED1_K, LED2_K, LED3_K | LED cathode nodes                             | default            |
+### FLARM RJ45 pinout (8P8C)
 
-### FLARM RJ45 Pinout (8P8C)
+| Pin | Signal | This device |
+| --- | --- | --- |
+| 1, 2 | +12 V | From the boost converter, about 12.4 V |
+| 3 | FLARM 3V3 | From the XC6206 (U4) through R6 (1 Ω) |
+| 4, 7, 8 | GND | PCB ground |
+| 5 | FLARM TX | RS-232 input (SP3232 R1IN) |
+| 6 | FLARM RX | RS-232 output (SP3232 T1OUT) |
 
-| Pin     | Signal    | This device                        |
-| ------- | --------- | ---------------------------------- |
-| 1, 2    | +12V      | From boost via D1 (~12.0V)         |
-| 3       | FLARM 3V3 | From AMS1117-3.3 (U4) via R6 (10Ω) |
-| 4, 7, 8 | GND       | PCB GND                            |
-| 5       | FLARM TX  | RS232 RX input (MAX3232 R1IN)      |
-| 6       | FLARM RX  | RS232 TX output (MAX3232 T1OUT)    |
-| 9, 10   | Shield    | PCB GND copper pour                |
+The pinout is printed on the back of the board, numbered by RJ45 pin.
 
-The pinout is silkscreened on the back of the board:
+> **SMD RJ45 note:** the RJ-064-1 connector numbers its pads in reverse (pad 1 = RJ45 pin 8). The PCB routing compensates for this, so pad numbers in the netlist differ from the RJ45 pin numbers in this table.
 
-![Board back — silkscreen pinout legend, branding, and CERN-OHL-S licence](Images/board-back.jpg)
+**Pin 3:** a FLARM puts out 3.3 V on pin 3 to power accessories, and this board also supplies 3.3 V there so that a display can be updated on its own.
 
-> **SMD RJ45 note:** The RJ-064-1 connector uses reversed pad numbering (pad 1 = RJ45 pin 8). The PCB routing compensates for this — the netlist pad references and the RJ45 pin numbers in this table are intentionally different.
+- **FLARM update:** both regulators hold pin 3 at about 3.3 V. The XC6206 cannot sink current, so if the FLARM's regulator is slightly higher, the XC6206 simply supplies nothing.
+- **Display update:** the display is powered from the XC6206 through R6. At 100 mA the drop across R6 is 0.1 V.
 
-**Pin 3 design note:** FLARM outputs 3.3V on pin 3 (up to 200mA per FLARM manual) to power external accessories. The AMS1117-3.3 on this board also outputs 3.3V on pin 3. R6 (10Ω) isolates the two 3.3V sources:
+**Display updates need a crossover cable:** for a display, TX and RX are swapped compared with a FLARM. Use an RJ45 cable with pins 5 and 6 swapped, and label it "DISPLAY". RS-232 lines are not damaged if they are crossed.
 
-- **FLARM update:** Both regulators output ~3.3V. R6 limits mismatch current to ~10mA max. AMS1117 handles this safely (no protection diode needed with small output caps).
-- **Display update:** Display draws power from AMS1117 through R6. At 20mA → 0.2V drop (3.1V), at 50mA → 0.5V drop (2.8V). Most displays work fine at 3.0V+.
-- **R6 can be replaced with 0Ω** if display voltage drop is an issue and FLARM backfeed isolation is not needed.
+### UART pads and test pads
 
-**Display updates — TX/RX crossover cable:** For display firmware updates, TX and RX
-are swapped relative to FLARM updates. Use a crossover RJ45 cable (pins 5 and 6 swapped)
-labeled "DISPLAY". RS232 is non-damaging if crossed — receivers are high-impedance.
+REV C has no header. Instead there are round solder pads on the top side, each labelled on the silkscreen:
 
-### Breakout Header (unpopulated)
+| Pad | Net | Use |
+| --- | --- | --- |
+| TX | UART_TX | 3.3 V logic output from the FT232RL |
+| RX | UART_RX | 3.3 V logic input to the FT232RL |
+| 5V | VUSB | USB supply |
+| 12V | V12_OUT | Boost output |
+| 3V3 | V3V3 | Regulator output |
+| GND | GND | Reference |
 
-**J3 — TTL UART (1×3, 2.54mm)**
+The FT232RL's I/O supply is its own 3.3 V output, so TX and RX are 3.3 V logic and can connect directly to a 3.3 V microcontroller. R11 (1 kΩ) sits between the SP3232 output and the RX line, so an external device can drive the RX pad without fighting the SP3232.
 
-Exposes the TTL-level UART signals between the FT232RL and MAX3232. Not assembled by JLCPCB — solder a pin header when needed.
+### LED indicators
 
-| Pin | Signal | Description            |
-| --- | ------ | ---------------------- |
-| 1   | TX     | 3.3V TTL TX from FT232RL |
-| 2   | RX     | 3.3V TTL RX to FT232RL   |
-| 3   | GND    | Signal reference       |
+The LEDs sit along the board edge next to the USB-C connector, in this order from the connector end:
 
-> **VCCIO note:** The FT232RL VCCIO (pin 4) is tied to 3V3OUT (the FT232RL's internal 3.3V regulator), so J3 outputs **3.3V TTL** and is safe to connect directly to 3.3V MCUs (nRF, RP2040, ESP32, STM32, etc.). FT232RL VCC (pin 20) remains on USB 5V — that powers the USB interface and does not affect the I/O logic level. The MAX3232 is also powered from the 3.3V rail, so the FT232RL↔MAX3232 interface is level-matched on both directions with in-spec margin.
+| LED | Colour | Circuit | Current | Behaviour |
+| --- | --- | --- | --- | --- |
+| LED1, PWR | Red (C84256) | VUSB → LED → R7 → GND | about 4.4 mA | On whenever USB is connected |
+| LED3, RX | Yellow (C2296) | VUSB → LED → R9 → RXLED# | about 4.3 mA | Flashes on data from the FLARM |
+| LED2, TX | Green (C2297) | VUSB → LED → R8 → TXLED# | about 3.1 mA | Flashes on data to the FLARM |
 
-### LED Indicators
+TXLED# and RXLED# are the FT232RL's factory-default CBUS0 / CBUS1 functions, so no EEPROM programming is needed.
 
-| LED  | Colour         | Signal             | Resistor | Current | Behaviour                    |
-| ---- | -------------- | ------------------ | -------- | ------- | ---------------------------- |
-| LED1 | Green (C2297)  | VUSB → R7 → GND    | 680Ω     | 3.2mA   | Always on when USB connected |
-| LED2 | Yellow (C2296) | VUSB → R8 → TXLED# | 680Ω     | 4.3mA   | Flashes during TX            |
-| LED3 | Yellow (C2296) | VUSB → R9 → RXLED# | 680Ω     | 4.3mA   | Flashes during RX            |
+## What else can it do?
 
-TXLED# and RXLED# are active-low, default CBUS0/CBUS1 factory config — no EEPROM needed.
+With the FLARM cable connected, the board gives a full RS-232 link plus power, not only firmware updates:
 
-## What Else Can It Do?
+- **IGC flight log download** with FLARM Tool, for OLC or competition submission.
+- **FLARM configuration:** aircraft type, competition ID, NMEA sentences, baud rate and other settings.
+- **Live NMEA diagnostics:** open a serial terminal (PuTTY, Tera Term) at 19200 baud to watch GPS, traffic and error sentences.
+- **General-purpose RS-232 adapter:** make an RJ45 cable with only GND (pins 4, 7, 8), pin 5 and pin 6 connected. Leave pins 1, 2 (12 V) and 3 (3.3 V) unconnected.
 
-With the FLARM cable connected, this board provides full RS232 + power — not just firmware updates:
+## Cable configurations
 
-- **IGC flight log download** — open FLARM Tool, download flight logs for OLC/competition submission.
-- **FLARM configuration** — change aircraft type, competition ID, NMEA output sentences, baud rate, and other settings via the serial link.
-- **Live NMEA diagnostics** — open a serial terminal (PuTTY, Tera Term) at 19200 baud to watch GPS, traffic, and error sentences in real-time.
-- **General-purpose RS232 adapter** — make an RJ45 cable with only GND (pins 4/7/8), TX (pin 5), and RX (pin 6) connected. Leave pins 1/2 (12V) and 3 (3.3V) unconnected. The boost converter idles at ~1mA with no load.
+| Cable | Wiring | Use |
+| --- | --- | --- |
+| **FLARM** (straight) | All pins 1:1 | Firmware update, configuration, IGC download, diagnostics |
+| **DISPLAY** (crossover) | Pins 5 and 6 swapped | Display firmware update |
+| **RS-232 only** | Pins 4, 5, 6, 7, 8 only | General RS-232, no 12 V or 3.3 V |
 
-## Cable Configurations
+## FT232RL EEPROM customization (optional)
 
-| Cable                   | Wiring                  | Use                                                |
-| ----------------------- | ----------------------- | -------------------------------------------------- |
-| **FLARM** (straight)    | All pins 1:1            | Firmware update, config, IGC download, diagnostics |
-| **DISPLAY** (crossover) | Pins 5 ↔ 6 swapped      | Display firmware update                            |
-| **RS232 only**          | Pins 4, 5, 6, 7, 8 only | General RS232 (no 12V/3.3V)                        |
+FTDI's free **FT_PROG** tool (Windows) can program the FT232RL's internal EEPROM:
 
-## FT232RL EEPROM Customization (optional)
+- **Device description:** for example "FLARM USB Updater".
+- **Serial number:** unique per board, which helps to pick the right COM port when several FTDI devices are connected.
 
-Use FTDI's free **FT_PROG** tool (Windows) to program the FT232RL's internal EEPROM:
+This is a one-time step per board and is not needed for normal use.
 
-- **Device description**: set to "FLARM USB Updater" — shows in Device Manager instead of generic "USB Serial Converter"
-- **Serial number**: unique per board — helps identify the right COM port when multiple FTDI devices are connected
-
-One-time USB programming step per board. Not required for basic operation.
-
-## Boost Converter
-
-Standard boost topology (fixed in REV B):
+## Power path and boost converter
 
 ```
-VUSB ── L1(22µH) ── SW ── D1 ── V12_OUT ── RJ45 pins 1,2
-                    │
-                   U3 SW pin
+VUSB ── U5 (1 A limit) ── VBST_IN ── L1 (22 µH) ── SW ── D1 ── V12_OUT ── RJ45 pins 1, 2
+                                                   │
+                                                 U3 switch
 ```
 
-Vout = 0.6 × (1 + R1/R2) = 0.6 × (1 + 100k/5.1k) ≈ **12.35V**
-After B5819W drop (~0.35V): ≈ **12.0V** at RJ45 — within FLARM 8–36V input range.
+The feedback divider is connected after D1, so the regulated voltage is the voltage at the RJ45:
 
-| Parameter             | Value                                |
-| --------------------- | ------------------------------------ |
-| Output voltage        | 12.35V (12.0V after diode)           |
-| Duty cycle            | ~60%                                 |
-| Inductor ripple       | 113mA peak-to-peak                   |
-| Peak inductor current | 304mA (vs 1A L1 rating)              |
-| Output ripple         | <1mV estimated                       |
-| Output cap            | C3 = 22µF at 25V (2× voltage margin) |
+Vout = 0.6 V × (1 + R1/R2) = 0.6 × (1 + 100k/5.1k) ≈ **12.4 V**, inside the FLARM's 8–36 V input range.
 
-## Power Budget
+**Current limit.** U5 (SY6280AAC) is always on and limits the current into the boost converter. R10 = 6.8 kΩ sets the limit to 1.0 A typical (0.75 A minimum, 1.25 A maximum), the point the SY6280 datasheet specifies. A short circuit on the 12 V pins, or a FLARM that draws far more than expected, trips the limit instead of overloading the USB port. A sustained short is covered by the SY6280's thermal shutdown.
 
-| Consumer                 | Current (mA) |
-| ------------------------ | ------------ |
-| FT232RL                  | 15           |
-| MAX3232                  | 5            |
-| USBLC6                   | 0.5          |
-| AMS1117 quiescent        | 5            |
-| LED1 (power)             | 3.2          |
-| LED2 (TX, avg)           | 2.2          |
-| LED3 (RX, avg)           | 2.2          |
-| MT3608 boost @ 85mA load | 247          |
-| **Total USB draw**       | **~280mA**   |
+## Power budget
 
-USB 2.0 limit: 500mA → 56% used. A **regular FLARM runs on any standard USB port** (bench-tested with a Flarm06).
+| Consumer | Current from USB (mA) |
+| --- | --- |
+| FT232RL | 15 |
+| SP3232EEY | 1 |
+| USBLC6 | 0.5 |
+| LED1 (power) | 4.4 |
+| LED2 + LED3 (average) | about 4 |
+| Boost converter with an 85 mA load at 12 V | about 250 |
+| **Total** | **about 275** |
 
-A **PowerFLARM** draws more (~165mA @ 12V → ~510mA on USB) — fine on USB 3.0 / USB-C ports, which supply well above 500mA. On an older 500mA USB 2.0 port that's right at the limit, so if it doesn't power up, use a USB-C charger (1.5A+).
+A **classic FLARM runs on any standard USB port**. REV B, which has the same boost converter, was bench-tested with a classic FLARM.
 
-## Changes from REV A
+A **PowerFLARM** draws more: about 165 mA at 12 V, which is about 520 mA from USB. That is fine on USB 3.0 and USB-C ports. On an old 500 mA USB 2.0 port it is at the limit, so if the PowerFLARM does not start, use a USB-C port or a USB-C charger.
 
-REV A was ordered, received, and bench-tested. RS232, USB, 3.3V rail, and LEDs all worked. The 12V rail produced 0V on every board due to incorrect boost topology. Rework instructions are preserved in [Archive/REV_A/REV_A_Rework_Guide.md](Archive/REV_A/REV_A_Rework_Guide.md).
+> **Connection order:** connect the RJ45 to the FLARM *before* plugging the adapter into the PC. On REV B, hot-plugging a FLARM while the adapter is already on USB can make the COM port disconnect and reappear for a moment, because charging the FLARM's input capacitors dips the USB 5 V rail. REV C's current limit should reduce this dip, but that has not been tested yet.
 
-**Fixed in REV B:**
+## Design verification (REV C)
 
-1. **Boost topology** — L1 moved from SW↔output to VUSB↔SW. D1 moved from output↔V12_OUT to SW↔V12_OUT. Now a standard boost.
-2. **Removed R3** (10kΩ EN pull-up) — EN tied directly to VUSB.
-3. **Removed C2** (100nF boost input HF) — not required by MT3608 datasheet.
-4. **Removed C4** (4.7µF boost output aux) — not required by MT3608 datasheet.
-5. **VBOOST net eliminated** — SW→D1→V12_OUT is one path.
-6. **LED2 colour** — corrected from green to yellow (KT-0805Y / C2296) to match physical BOM.
-7. **MAX3232 supply** — VCC (U2 pin 16) and its bypass cap C5 moved from VUSB (5V) to the 3.3V rail (AMS1117 V3V3, regulator side of R6). At VCC=3.3V the MAX3232 driver input threshold is 2.0V, which the FT232RL TXD (2.2V min at VCCIO=3.3V) meets in spec; previously the 5V-powered MAX3232 needed 2.4V and was out of spec worst-case. Both ICs now share the 3.3V rail (level-matched). J3 is therefore 3.3V TTL — safe for any 3.3V MCU.
+Checks run on the 2026-11-29 files:
 
-## Design Verification (REV B)
+- EasyEDA schematic check and PCB design rule check: 0 errors.
+- Netlist compared pin by pin with REV B: only the intended changes.
+- Independent connectivity check on the exported project: every net is one connected copper group.
+- Gerber opens/shorts check (copper bodies against the netlist): 0 opens, 0 shorts.
+- JLCPCB's online DFM tool (JLCDFM) on the Gerbers, with the REV B Gerbers run as a baseline. Its one real finding, four vias on or next to pads, was fixed. What remains are the same kinds of notes the validated REV B also gets (solder mask between fine-pitch pins, silkscreen over pads, the connector's slots), plus warnings for the smaller vias (0.3 mm hole, 0.15 mm ring).
+- Pinouts of the three new parts (SY6280AAC, XC6206, SP3232EEY) checked against the schematic.
 
-Netlist + BOM review, re-verified 2026-05-15 against the REV B EasyEDA project export (programmatic netlist parse against component datasheets):
+Not done yet: JLCPCB's assembly review of part placement and polarity, which happens when ordering, and any test on real hardware.
 
-- FT232RL: all 28 pins verified (TEST→GND, CTS/DSR/DCD/RI→GND, OSCI/OSCO NC, VCC on VUSB=5V, VCCIO on FT_3V3=3.3V)
-- MAX3232: VCC on V3V3 (3.3V rail); C5 VCC bypass; C6/C7 charge pump flying caps; C8/C9 V+/V− storage. Ch1 UART↔RS232. T2IN (pin 10) tied to GND.
-- MT3608: VUSB→L1→SW→D1→V12_OUT. Feedback 100k/5.1k → 12.35V. **Boost topology correct (REV A bug fixed).**
-- USB-C: CC1/CC2 pulldowns 5.1kΩ, D+/D− through USBLC6, diff-pair rule active (DP1, DP2, 6/6 mil), both orientations
-- AMS1117-3.3: V3V3 → R6 (10Ω) → RJ45 pin 3, adequate headroom
-- LED circuits: active-low CBUS, correct polarity, 3.2–4.3mA current
-- RJ45 pinout: matches FLARM IGC specification (accounting for SMD connector pad reversal)
-- GND copper pour on both layers, 54 stitching vias
-- Power budget: ~280mA within USB 2.0 500mA limit
-- All capacitor voltage ratings: ≥1.8×, all resistor power ratings: <40%
+## Bring-up checklist (before connecting a FLARM)
 
-## Bring-up Checklist (before connecting to FLARM)
-
-1. Visual inspection: USB-C orientation, RJ45 jack seating, no tombstoned 0402s
-2. USB plug-in: LED1 (green) on. Host enumerates as FTDI serial device.
-3. DMM: 5V on VUSB test points, 3.3V on V3V3, **12.0V on V12_OUT (RJ45 pins 1,2)**
-4. Loopback test via `flarm_query.py` or `flarm_monitor.py` — TX/RX LEDs flash
-5. Connect FLARM on bench supply first (not live 12V aircraft bus) for initial test
+1. Visual inspection: USB-C and RJ45 seated, no tombstoned 0402 parts, LED polarity.
+2. Plug in USB: the red PWR LED lights and the PC shows a new FTDI serial port.
+3. Multimeter on the test pads against GND: **5 V** on 5V, **3.3 V** on 3V3, **about 12.4 V** on 12V.
+4. Run `flarm_query.py <COM port>`: the green TX LED flashes.
+5. Optional: load the 12 V pad with a 150 Ω, 2 W resistor (about 80 mA) and check that the voltage holds.
+6. First FLARM test on the bench, not in the aircraft.
 
 ## Files
 
-- [EDA/USB_FLARM_UPDATER.eprj](EDA/USB_FLARM_UPDATER.eprj) — EasyEDA Pro project (REV B)
-- [EDA/ProPrj_USB_FLARM_UPDATER_2026-05-29.epro](EDA/ProPrj_USB_FLARM_UPDATER_2026-05-29.epro) — REV B as-built source export (the fabbed design)
-- [EDA/Gerber_PCB1_2026-05-27.zip](EDA/Gerber_PCB1_2026-05-27.zip) — REV B Gerber for JLCPCB
-- [EDA/BOM_Board1_PCB1_2026-05-27.csv](EDA/BOM_Board1_PCB1_2026-05-27.csv) — REV B BOM
-- [EDA/PickAndPlace_PCB1_2026-05-27.xlsx](EDA/PickAndPlace_PCB1_2026-05-27.xlsx) — REV B SMT pick-and-place
-- [EDA/Netlist_Schematic1_2026-05-27.tel](EDA/Netlist_Schematic1_2026-05-27.tel) — REV B netlist (for parser audit)
-- [EDA/silkscreen_back_REV_B.svg](EDA/silkscreen_back_REV_B.svg) — back silkscreen artwork
-- [EDA/USB_FLARM_UPDATER_backup/](EDA/USB_FLARM_UPDATER_backup/) — dated project snapshots
-- [EDA/3DPCB.step](EDA/3DPCB.step) — board 3D model (STEP) for enclosure / mechanical design
-- [Images/](Images/) — board photos used in this README
-- [Docs/FLARM_USB_Updater_Design_Document.docx](Docs/FLARM_USB_Updater_Design_Document.docx) — design document (BOM, pinout, power budget, bring-up)
-- Component datasheets — see each part's LCSC code (C-number) in the [BOM](EDA/BOM_Board1_PCB1_2026-05-27.csv); enter it at lcsc.com for the datasheet
-- [Enclosure/](Enclosure/) — 3D-printable case: `box` + `lid` (STEP/3MF/STL) and `enclosure-assembly.step` (board-in-box fit reference)
-- [Archive/REV_A/](Archive/REV_A/) — REV A schematic, PCB, BOM, Gerber, rework guide, bring-up log
-- [flarm_query.py](flarm_query.py) — query a connected FLARM (version / device info); [flarm_monitor.py](flarm_monitor.py) — log the serial NMEA stream
-- [LICENSE](LICENSE) — CERN-OHL-S v2 licence text
+REV C:
+
+- [EDA/REV_C/ProPrj_USB_FLARM_UPDATER_REV_C_2026-11-29.epro](EDA/REV_C/ProPrj_USB_FLARM_UPDATER_REV_C_2026-11-29.epro): EasyEDA Pro project. It holds both boards, REV_B and REV_C.
+- [EDA/REV_C/Gerber_REV_C_2026-11-29.zip](EDA/REV_C/Gerber_REV_C_2026-11-29.zip): Gerbers for JLCPCB.
+- [EDA/REV_C/BOM_REV_C_2026-11-29.csv](EDA/REV_C/BOM_REV_C_2026-11-29.csv): BOM.
+- [EDA/REV_C/PickAndPlace_REV_C_2026-11-29.csv](EDA/REV_C/PickAndPlace_REV_C_2026-11-29.csv): SMT pick-and-place.
+- [Docs/REV_C_plan.md](Docs/REV_C_plan.md): every change from REV B, with reasons and the checks run.
+- [Docs/FLARM_USB_Updater_Design_Document.docx](Docs/FLARM_USB_Updater_Design_Document.docx): design document for REV C.
+- [Enclosure/REV_C/](Enclosure/REV_C/): 3D-printable snap-fit case for REV C, generated by a script.
+
+REV B (built and validated) and older:
+
+- [EDA/](EDA/): REV B project export, Gerbers, BOM, pick-and-place, netlist and 3D model (the files dated 2026-05).
+- [Enclosure/](Enclosure/): the REV B case (`box`, `lid`, `lid_branded`).
+- [Archive/REV_A/](Archive/REV_A/): REV A schematic, PCB, rework guide and bring-up log. REV A's 12 V rail did not work; REV B fixed the boost circuit.
+
+Other:
+
+- [flarm_query.py](flarm_query.py) asks a connected FLARM for its version; [flarm_monitor.py](flarm_monitor.py) logs the serial NMEA stream. Both take the COM port as an argument.
+- [Images/](Images/): photos used in this README (REV B).
+- Datasheets: look up each part's LCSC number from the BOM at lcsc.com.
+- [LICENSE](LICENSE): CERN-OHL-S v2.
 
 ## Related project
 
@@ -284,14 +277,14 @@ Netlist + BOM review, re-verified 2026-05-15 against the REV B EasyEDA project e
 
 ## Support the project
 
-This is fully open hardware — anyone can build the board from the Gerbers in [EDA/](EDA/) and the BOM. If the design or documentation saved you time, or you'd like to back continued development:
+This is fully open hardware: anyone can build the board from the Gerbers and the BOM. If the design or documentation saved you time, or you'd like to back continued development:
 
 - ☕ **[Buy Me a Coffee](https://buymeacoffee.com/rikvdb)** — one-time thanks, any amount
-- 🛒 **Pre-built, tested boards** (~€40, shipping excluded) — see the note at the top, or reach out via [Discussions](../../discussions) / [flarm@rvdb.dev](mailto:flarm@rvdb.dev)
+- 🛒 **Pre-built, tested REV B boards** (~€40, shipping excluded) — see the note at the top, or reach out via [Discussions](../../discussions) / [flarm@rvdb.dev](mailto:flarm@rvdb.dev)
 
-Buying a board doesn't get you anything the open files don't — you're paying for assembly, testing, and the time saved. The repo is the canonical source either way.
+Buying a board doesn't get you anything the open files don't: you're paying for assembly, testing, and the time saved. The repo is the canonical source either way.
 
-## Questions & Contact
+## Questions & contact
 
 - 🐛 **Bug or technical problem** → [open an issue](../../issues/new)
 - 💬 **Question, build help, or interested in a board** → [GitHub Discussions](../../discussions)
