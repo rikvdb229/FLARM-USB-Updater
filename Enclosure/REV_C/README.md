@@ -32,9 +32,9 @@ The three LEDs show through a window in the side wall next to the USB-C connecto
 
 | LED | Colour | Meaning |
 |---|---|---|
-| PWR (nearest the USB-C) | Green | USB power present |
+| PWR (nearest the USB-C) | Red | USB power present |
 | RX (middle) | Yellow | Data from the FLARM to the PC |
-| TX | White | Data from the PC to the FLARM |
+| TX | Green | Data from the PC to the FLARM |
 
 ## Printing
 
