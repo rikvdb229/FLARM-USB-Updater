@@ -40,6 +40,8 @@ Unchanged: J1 USB-C, D2 USBLC6, U1 FT232RL and its decoupling, U3 MT3608 with R1
 - BOM: 26 lines, 39 parts, all with LCSC numbers. Extended parts: U1, U3, U5, L1, D2, J1, RJ1.
 - After the LED colour change (LED1 has a new footprint, LED0805-RD): DRC 0 errors, all nets routed, Gerbers 0 opens / 0 shorts, new Gerbers exported.
 - JLCDFM (JLCPCB's online DFM tool) on the Gerbers, with REV B as a baseline: four vias on or next to pads (D2 pin 2, C17, C10, U1 pin 4) were flagged and moved at least 0.2 mm clear. Remaining notes are the kinds REV B also has (mask between fine-pitch pins, silkscreen over pads, connector slots) plus warnings for the 0.3 / 0.6 mm vias. The assembly (SMT) part of the tool could not be run: its BOM dialog did not open.
+- Silkscreen: the PWR / RX / TX labels moved from between the LED resistors to the free strip above the LEDs, and the 5V label moved off a via. Copper and drill data unchanged; DRC 0 errors, Gerbers 0 opens / 0 shorts, netlist identical.
+- Track widths against current (IPC-2221, 1 oz outer copper, 10 °C rise): VUSB 0.51 mm carries 1.47 A against 1.5 A in a fault and about 0.55 A in normal use; VBST_IN 0.6 mm to the coil (1.65 A against 1.25 A); SW 0.5 mm (1.45 A); V12_OUT 0.6 mm (1.65 A against 0.45 A); V3V3 and V3V3_OUT 0.4 mm (1.2 A against 0.2 A). The 0.3 mm VBST_IN branch only feeds the MT3608 supply and enable pins. No changes needed.
 - After the R10 value change: schematic check and PCB DRC 0 errors, netlist identical to before.
 - Enclosure: no overlap between base, lid and any board part (`Enclosure/REV_C/enclosure.py`).
 
