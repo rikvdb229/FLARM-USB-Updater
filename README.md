@@ -20,7 +20,7 @@ Plug into a PC USB port → connect RJ45 cable to FLARM → run firmware update 
 
 - Powered entirely from USB (5V)
 - 5V → ~12V boost converter (MT3608) supplies FLARM via RJ45 pins 1 & 2
-- FT232RL USB-to-UART bridge — uses Microsoft built-in usbser.sys, no driver install on Win10/11
+- FT232RL USB-to-UART bridge — Windows 10 and 11 install the FTDI driver automatically through Windows Update (the first plug-in on a PC needs internet)
 - MAX3232 RS232 level shifter, powered from the 3.3V rail (±5V signaling, RS232-compliant with all FLARM RS232 ports)
 - B5819W Schottky boost freewheel diode — also provides backfeed protection into live 12V aircraft bus
 - USB ESD protection (USBLC6-2SC6) on D+/D−
