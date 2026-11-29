@@ -17,7 +17,7 @@ REV C is a respin of REV B. It does the same job (USB-C to FLARM RJ45, with 12 V
 | Boost layout | Diode and output cap 10–12 mm from U3 | D1 under the SW pin, output caps next to it | Smaller switching loop. |
 | UART tap | J3 1×3 header, driven directly by U2 | TX / RX solder pads; R11 1 kΩ between U2 R1OUT and `UART_RX` | An external 3.3 V device can drive RX without fighting U2. No through-hole part mid-board. |
 | Test pads | None | 5V, 12V, 3V3, GND | Bring-up probing. |
-| LEDs | PWR · TX · RX | PWR · RX · TX, top edge above the USB-C | Order follows the FT232 pin order so the board routes without extra vias. |
+| LEDs | PWR · TX · RX; green, yellow, yellow | PWR · RX · TX, top edge above the USB-C; **green, yellow, white** (LED2 is now KT-0805W, C34499, Basic, same footprint) | Order follows the FT232 pin order so the board routes without extra vias. One colour per LED, so they can be told apart through the case window without labels. |
 | Back silkscreen | RJ45 legend numbered by pad (reversed) | Legend by RJ45 pin: 1-2 +12V, 3 +3V3, 4 GND, 5 FLARM TX, 6 FLARM RX, 7-8 GND | REV B's legend was mirrored. |
 
 Unchanged: J1 USB-C, D2 USBLC6, U1 FT232RL and its decoupling, U3 MT3608 with R1/R2 (12.37 V), L1, D1, the RJ45 jack and its pinout.
@@ -37,8 +37,8 @@ Unchanged: J1 USB-C, D2 USBLC6, U1 FT232RL and its decoupling, U3 MT3608 with R1
 - Gerber opens/shorts check (copper bodies vs netlist): 0 opens, 0 shorts.
 - Bottom layer: 99 % one copper body.
 - Pin-level netlist diff REV B → REV C: only the changes in the table above.
-- BOM: 25 lines, 39 parts, all with LCSC numbers. Extended parts: U1, U3, U5, L1, D2, J1, RJ1.
-- After the R10 value change: schematic check and PCB DRC 0 errors, netlist identical to before.
+- BOM: 26 lines, 39 parts, all with LCSC numbers. Extended parts: U1, U3, U5, L1, D2, J1, RJ1.
+- After the R10 value change and the LED2 colour change: schematic check and PCB DRC 0 errors, netlist identical to before.
 - Enclosure: no overlap between base, lid and any board part (`Enclosure/REV_C/enclosure.py`).
 
 ## Current limit (R10)
